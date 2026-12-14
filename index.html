@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Moto Táxi 🏍️ - Moto Táxi 🏍️ MBM™✓</title>
+    
+    <!-- Biblioteca gratuita de Mapa (Leaflet) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body, html {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background-color: #121212;
+        }
+
+        #map {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            z-index: 1;
+        }
+
+        .brand-banner {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1001;
+            background: rgba(18, 18, 18, 0.92);
+            color: #fff;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+            border: 1px solid rgba(255, 107, 0, 0.5);
+        }
+
+        .role-switcher {
+            position: absolute;
+            top: 44px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 30px;
+            padding: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .role-btn {
+            border: none;
+            background: transparent;
+            padding: 7px 14px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            color: #555;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .role-btn.active {
+            background: #FF6B00;
+            color: #fff;
+        }
+
+        .role-btn.adm-btn.active {
+            background: #1a1a1a;
+            color: #FFD700;
+        }
+
+        .bottom-sheet {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            max-height: 78vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 18px 20px 24px 20px;
+            z-index: 1000;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.25);
+        }
+
+        .adm-sheet {
+            position: absolute;
+            top: 88px;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            overflow-y: auto;
+            background: #f4f5f7;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 20px;
+            z-index: 1002;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.35);
+        }
+
+        .input-group {
+            margin-bottom: 10px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .input-box {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 14px;
+            background: #f9f9f9;
+        }
+
+        .input-box:focus {
+            outline: none;
+            border-color: #FF6B00;
+            background: #fff;
+        }
+
+        .ride-details {
+            display: none;
+            background: #FFF5EE;
+            border: 1px solid #FFD8BE;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .price-tag {
+            font-size: 20px;
+            font-weight: bold;
+            color: #FF6B00;
+        }
+
+        .payment-methods {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pay-option {
+            flex: 1;
+            padding: 8px;
+            border: 1.5px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .pay-option.selected {
+            border-color: #FF6B00;
+            background: #FF6B00;
+            color: #fff;
+        }
+
+        .optional-tip-box {
+            background: #f0f8ff;
+            border: 1px dashed #7ab8f5;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .tip-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #1a4b84;
+        }
+
+        .tip-header input {
+            width: 18px;
+            height: 18px;
+            accent-color: #FF6B00;
+        }
+
+        .bank-accounts-card {
+            background: #1e1e1e;
+            color: #fff;
+            border-radius: 14px;
+            padding: 12px;
+            margin: 10px 0;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .bank-accounts-card h4 {
+            color: #FF6B00;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .acc-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            padding: 4px 0;
+        }
+
+        .acc-line:last-child {
+            border-bottom: none;
+        }
+
+        .copy-btn {
+            background: #FF6B00;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: #FF6B00;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 107, 0, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-cancel {
+            background: #e74c3c;
+            margin-top: 8px;
+        }
+
+        .btn-success {
+            background: #28a745;
+        }
+
+        .driver-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .status-badge {
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-offline { background: #eee; color: #666; }
+        .status-online { background: #d4edda; color: #155724; }
+        .status-busy { background: #fff3cd; color: #856404; }
+        .status-blocked { background: #f8d7da; color: #721c24; }
+
+        .bi-register-box {
+            background: #f8f9fa;
+            border: 1.5px solid #dee2e6;
+            padding: 12px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+        }
+
+        .bi-preview {
+            width: 100%;
+            max-height: 160px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-top: 8px;
+            border: 1px solid #ccc;
+            background: #000;
+        }
+
+        .bi-error-msg {
+            background: #fdecea;
+            color: #b71c1c;
+            border: 1px solid #f5c6cb;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .blocked-alert {
+            background: #fff3f3;
+            border: 1.5px solid #e74c3c;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .blocked-alert h4 {
+            color: #c0392b;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+
+        .adm-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            font-size: 13px;
+        }
+
+        .adm-alert-card {
+            border-left: 5px solid #e74c3c;
+            background: #fff8f8;
+        }
+
+        .adm-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .adm-actions button {
+            flex: 1;
+            padding: 9px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .ride-alert-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .alert-card {
+            background: #fff;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 24px;
+            padding: 25px;
+            text-align: center;
+            animation: pulseBorder 1.5s infinite;
+        }
+
+        @keyframes pulseBorder {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 0, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 107, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 0, 0); }
+        }
+
+        .timer-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #FF6B00;
+            color: #fff;
+            font-size: 22px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px auto;
+        }
+
+        .alert-info {
+            text-align: left;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .btn-accept {
+            width: 100%;
+            padding: 16px;
+            background: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="brand-banner">Moto Táxi 🏍️ - Moto Táxi 🏍️ MBM™✓</div>
+
+    <div class="role-switcher">
+        <button class="role-btn active" id="btnRolePassenger" onclick="switchRole('passenger')">Passageiro</button>
+        <button class="role-btn" id="btnRoleDriver" onclick="switchRole('driver')">Mototaxista</button>
+        <button class="role-btn adm-btn" id="btnRoleAdm" onclick="switchRole('adm')">ADM</button>
+    </div>
+
+    <div id="map"></div>
+
+    <!-- ================= TELA DO PASSAGEIRO ================= -->
+    <div class="bottom-sheet" id="passengerPanel">
+        <div id="passengerRequestForm">
+            <div class="input-group">
+                <label>PONTO DE PARTIDA</label>
+                <input type="text" class="input-box" id="originInput" value="Minha localização atual (GPS)" readonly>
+            </div>
+            <div class="input-group">
+                <label>PARA ONDE VAI?</label>
+                <input type="text" class="input-box" id="destInput" placeholder="Ex: Mercado Central, Baixa..." oninput="calculateEstimate()">
+            </div>
+
+            <div class="ride-details" id="rideDetails">
+                <div class="price-row">
+                    <span>Valor estimado da corrida:</span>
+                    <span class="price-tag" id="priceDisplay">120 MZN</span>
+                </div>
+                <label style="font-size: 11px; color: #666; display:block; margin-bottom:6px; font-weight:700;">FORMA DE PAGAMENTO AO PILOTO:</label>
+                <div class="payment-methods">
+                    <div class="pay-option selected" onclick="selectPayment(this, 'Dinheiro')">Dinheiro</div>
+                    <div class="pay-option" onclick="selectPayment(this, 'M-Pesa')">M-Pesa</div>
+                    <div class="pay-option" onclick="selectPayment(this, 'e-Mola')">e-Mola</div>
+                </div>
+            </div>
+
+            <!-- Taxa Opcional de 5 MTS (sem qualquer impacto negativo se não pagar) -->
+            <div class="optional-tip-box">
+                <label class="tip-header">
+                    <input type="checkbox" id="passengerOptionalFeeCheck" onchange="togglePassengerTipBox()">
+                    <span>Contribuir com 5 MTS para o App (Opcional)</span>
+                </label>
+                <p style="font-size: 11px; color: #555; margin-top: 4px;">
+                    Apoio voluntário. Se preferir não pagar, você pede sua moto normalmente sem nenhum prejuízo.
+                </p>
+
+                <div id="passengerTipPaymentInfo" class="hidden" style="margin-top: 8px;">
+                    <div class="bank-accounts-card">
+                        <h4>Contas Oficiais MBM (5 MTS)</h4>
+                        <div class="acc-line"><span>M-Pesa: <strong>842835675</strong></span><button class="copy-btn" onclick="copyText('842835675')">Copiar</button></div>
+                        <div class="acc-line"><span>E-mola: <strong>842835675</strong></span><button class="copy-btn" onclick="copyText('842835675')">Copiar</button></div>
+                        <div class="acc-line"><span>Millennium bim: <strong>357003457</strong></span><button class="copy-btn" onclick="copyText('357003457')">Copiar</button></div>
+                        <div class="acc-line"><span>NIB (MZN): <strong>000100000035700345757</strong></span><button class="copy-btn" onclick="copyText('000100000035700345757')">Copiar</button></div>
+                        <div class="acc-line"><span>NUIB (MZN): <strong>202410000485505</strong></span><button class="copy-btn" onclick="copyText('202410000485505')">Copiar</button></div>
+                    </div>
+                    <input type="text" class="input-box" id="passengerTipReceipt" placeholder="Opcional: Cole o código/ID da transferência de 5 MTS">
+                </div>
+            </div>
+
+            <button class="btn-primary" id="btnRequestRide" onclick="requestRide()">Solicitar MotoTáxi</button>
+        </div>
+
+        <div id="passengerStatusBox" class="hidden" style="text-align: center;">
+            <h3 id="passengerStatusTitle" style="margin-bottom: 8px; color: #333;">Procurando mototaxista...</h3>
+            <p id="passengerStatusDesc" style="font-size: 14px; color: #666; margin-bottom: 15px;">Aguardando um motorista próximo aceitar seu pedido.</p>
+            <button class="btn-primary btn-cancel" onclick="cancelRide()">Cancelar Pedido</button>
+        </div>
+    </div>
+
+    <!-- ================= TELA DO MOTOTAXISTA ================= -->
+    <div class="bottom-sheet hidden" id="driverPanel">
+        <div class="driver-header">
+            <div>
+                <h3 style="font-size: 17px;">Painel do Mototaxista</h3>
+                <span id="driverLicenseInfo" style="font-size: 12px; color: #666;">Cadastro por B.I. obrigatório</span>
+            </div>
+            <span class="status-badge status-blocked" id="driverStatusBadge">BLOQUEADO</span>
+        </div>
+
+        <!-- Bloqueio por 3 tentativas inválidas com mesmo B.I. -->
+        <div id="biFraudBlockedBox" class="blocked-alert hidden">
+            <h4>🚫 B.I. / Cadastro Bloqueado por Tentativas Inválidas</h4>
+            <p id="biFraudBlockedText" style="font-size:12px; color:#444;">
+                Foram detectadas 3 tentativas inválidas com este B.I. O cadastro foi bloqueado e encaminhado ao ADM.
+            </p>
+        </div>
+
+        <!-- Etapa 1: Cadastramento Obrigatório por B.I. Válido e Nítido -->
+        <div id="driverBiRegisterBox" class="bi-register-box">
+            <h4 style="font-size:14px; margin-bottom:8px; color:#222;">Cadastramento do Mototaxista (B.I. Original)</h4>
+
+            <div class="input-group">
+                <label>Nome Completo (Igual ao B.I.)</label>
+                <input type="text" class="input-box" id="driverNameInput" placeholder="Ex: João Carlos Nhantumbo">
+            </div>
+
+            <div class="input-group">
+                <label>Número de Telefone</label>
+                <input type="text" class="input-box" id="driverPhoneInput" placeholder="Ex: 84 / 86 / 87 ...">
+            </div>
+
+            <div class="input-group">
+                <label>Número do B.I. (Válido)</label>
+                <input type="text" class="input-box" id="driverBiNumberInput" placeholder="Ex: 110100123456A" maxlength="15" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')">
+            </div>
+
+            <div class="input-group">
+                <label>Foto Nítida do B.I. Original (Sem rasuras ou desfoque)</label>
+                <input type="file" class="input-box" id="driverBiPhotoInput" accept="image/*" capture="environment" onchange="previewBiImage(event)">
+                <img id="driverBiPreview" class="bi-preview hidden" alt="Pré-visualização do B.I.">
+            </div>
+
+            <label class="tip-header" style="margin-bottom:10px; font-size:12px;">
+                <input type="checkbox" id="driverBiOriginalConfirm">
+                <span>Declaro que o B.I. é original, válido, legível, sem rasuras, sem estar embaciado ou estragado.</span>
+            </label>
+
+            <button class="btn-primary" onclick="submitBiRegistration()">Validar e Cadastrar B.I.</button>
+            <div id="biValidationError" class="bi-error-msg hidden"></div>
+        </div>
+
+        <!-- Etapa 2: Bloqueio por Falta de Taxa Diária de 15 MTS (Após B.I. Cadastrado) -->
+        <div id="driverBlockedBox" class="blocked-alert hidden">
+            <h4>🔒 Taxa Diária Obrigatória — 15 MTS / Dia</h4>
+            <p style="font-size: 12px; color: #444; margin-bottom: 6px;">
+                B.I. registado: <strong id="registeredBiDisplay">---</strong>. Para ficar online hoje, pague a taxa fixa obrigatória de <strong>15 MTS</strong> e envie o comprovativo ao ADM:
+            </p>
+
+            <div class="bank-accounts-card">
+                <h4>Contas Oficiais para Taxa Diária (15 MTS)</h4>
+                <div class="acc-line"><span>M-Pesa: <strong>842835675</strong></span><button class="copy-btn" onclick="copyText('842835675')">Copiar</button></div>
+                <div class="acc-line"><span>E-mola: <strong>842835675</strong></span><button class="copy-btn" onclick="copyText('842835675')">Copiar</button></div>
+                <div class="acc-line"><span>Millennium bim: <strong>357003457</strong></span><button class="copy-btn" onclick="copyText('357003457')">Copiar</button></div>
+                <div class="acc-line"><span>NIB (MZN): <strong>000100000035700345757</strong></span><button class="copy-btn" onclick="copyText('000100000035700345757')">Copiar</button></div>
+                <div class="acc-line"><span>NUIB (MZN): <strong>202410000485505</strong></span><button class="copy-btn" onclick="copyText('202410000485505')">Copiar</button></div>
+            </div>
+
+            <div class="input-group">
+                <label>Método Usado</label>
+                <select class="input-box" id="driverPayMethod">
+                    <option value="M-Pesa">M-Pesa (842835675)</option>
+                    <option value="E-mola">E-mola (842835675)</option>
+                    <option value="Millennium bim">Millennium bim (357003457)</option>
+                    <option value="NIB">NIB (000100000035700345757)</option>
+                    <option value="NUIB">NUIB (202410000485505)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Código da Transação / Comprovativo (15 MTS)</label>
+                <input type="text" class="input-box" id="driverTxCode" placeholder="Ex: ID da mensagem M-Pesa / E-mola / BIM">
+            </div>
+            <button class="btn-primary btn-success" onclick="submitDriverFeePayment()">Enviar Comprovativo (15 MTS)</button>
+            <p id="driverPendingNotice" class="hidden" style="color:#d35400; font-size:12px; font-weight:bold; margin-top:8px; text-align:center;">
+                ⏳ Comprovativo enviado! Aguardando o ADM confirmar para liberar seu acesso.
+            </p>
+        </div>
+
+        <!-- Etapa 3: Mototaxista Liberado (B.I. Válido + Taxa de 15 MTS Paga) -->
+        <div id="driverActiveControls" class="hidden">
+            <p id="driverMessage" style="font-size: 14px; color: #555; margin-bottom: 12px;">
+                Cadastro por B.I. aprovado e licença diária ativa! Fique online para receber chamados.
+            </p>
+            <button class="btn-primary" id="btnToggleOnline" onclick="toggleDriverOnline()">Ficar Online</button>
+            <button class="btn-primary btn-cancel hidden" id="btnFinishRide" onclick="finishRide()">Finalizar Corrida</button>
+        </div>
+    </div>
+
+    <!-- ================= TELA EXCLUSIVA DO ADM ================= -->
+    <div class="adm-sheet hidden" id="admPanel">
+        <div id="admLoginBox" class="adm-card" style="text-align:center; padding:25px;">
+            <h3 style="margin-bottom:8px;">Área Restrita — ADM MBM™</h3>
+            <p style="font-size:13px; color:#666; margin-bottom:15px;">Digite a senha de administrador para gerenciar B.I., alertas de 3 tentativas e taxas diárias.</p>
+            <input type="password" class="input-box" id="admPinInput" placeholder="Senha do ADM" style="text-align:center; font-size:18px; margin-bottom:12px;">
+            <button class="btn-primary" style="background:#1a1a1a; color:#FFD700;" onclick="unlockAdm()">Entrar no Painel ADM</button>
+        </div>
+
+        <div id="admDashboard" class="hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3>Administração MBM™</h3>
+                <button onclick="lockAdm()" style="background:#e74c3c; color:#fff; border:none; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:bold;">Sair</button>
+            </div>
+
+            <h4 style="margin-bottom:8px; color:#c0392b;">🚨 Alertas de B.I. Bloqueados (3 Tentativas Inválidas)</h4>
+            <div id="admFlaggedBiList">
+                <p style="font-size:13px; color:#777;">Nenhum B.I. bloqueado por tentativas inválidas.</p>
+            </div>
+
+            <h4 style="margin:16px 0 8px 0; color:#FF6B00;">💳 Pagamentos de Taxas Pendentes (15 MTS / 5 MTS)</h4>
+            <div id="admPaymentsList">
+                <p style="font-size:13px; color:#777;">Carregando comprovativos...</p>
+            </div>
+
+            <h4 style="margin:16px 0 8px 0; color:#333;">🏍️ Mototaxistas Cadastrados (B.I. & Taxa Diária 15 MTS)</h4>
+            <div id="admDriversList">
+                <p style="font-size:13px; color:#777;">Carregando mototaxistas...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ALERTA DE CHAMADO (MOTOTAXISTA) ================= -->
+    <div class="ride-alert-modal" id="rideAlertModal">
+        <div class="alert-card">
+            <div class="timer-circle" id="alertTimer">15</div>
+            <h2 style="color: #FF6B00;">Nova Corrida!</h2>
+            <div class="alert-info">
+                <strong>Partida:</strong> <span id="alertOrigin">Minha localização atual</span><br>
+                <strong>Destino:</strong> <span id="alertDest">---</span><br>
+                <strong>Valor:</strong> <span id="alertPrice" style="color: #28a745; font-weight: bold;">---</span><br>
+                <strong>Pagamento:</strong> <span id="alertPayment">---</span>
+            </div>
+            <button class="btn-accept" onclick="acceptRide()">ACEITAR CORRIDA</button>
+            <button class="btn-primary btn-cancel" onclick="rejectRide()">Recusar</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            doc,
+            getDoc,
+            updateDoc,
+            setDoc,
+            onSnapshot,
+            query,
+            where,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // SUBSTITUA PELAS CREDENCIAIS DO SEU PROJETO FIREBASE
+        const firebaseConfig = {
+            apiKey: "SUA_API_KEY",
+            authDomain: "SEU_PROJETO.firebaseapp.com",
+            projectId: "SEU_PROJECT_ID",
+            storageBucket: "SEU_PROJETO.appspot.com",
+            messagingSenderId: "SEU_SENDER_ID",
+            appId: "SEU_APP_ID"
+        };
+
+        // ALTERE PARA A SUA SENHA SECRETA DE ADMINISTRADOR
+        const ADMIN_PIN = "123456";
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let deviceId = localStorage.getItem("mbm_device_id");
+        if (!deviceId) {
+            deviceId = "mbm_" + Math.random().toString(36).substring(2, 10);
+            localStorage.setItem("mbm_device_id", deviceId);
+        }
+
+        window.copyText = function(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Copiado: " + text);
+            }).catch(() => {
+                prompt("Copie o número abaixo:", text);
+            });
+        };
+
+        // 1. Mapa
+        let userLat = -25.9692;
+        let userLng = 32.5732;
+        const map = L.map('map', { zoomControl: false }).setView([userLat, userLng], 15);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        const userIcon = L.divIcon({
+            html: '<div style="background:#007bff; width:18px; height:18px; border-radius:50%; border:3px solid white; box-shadow:0 0 8px rgba(0,0,0,0.5);"></div>',
+            className: ''
+        });
+
+        const motoIcon = L.divIcon({
+            html: '<div style="background:#FF6B00; color:white; padding:4px 6px; border-radius:8px; font-weight:bold; font-size:12px; border:2px solid white; box-shadow:0 2px 6px rgba(0,0,0,0.4);">🏍️</div>',
+            className: ''
+        });
+
+        let userMarker = L.marker([userLat, userLng], { icon: userIcon }).addTo(map);
+        let motoMarkers = [];
+
+        function updateDriverLocationInFirestore() {
+            if (!isDriverOnline || !isDriverLicenseValid || !isBiRegistered) return;
+            setDoc(doc(db, "drivers", deviceId), {
+                online: true,
+                busy: isDriverBusy,
+                lat: userLat,
+                lng: userLng,
+                updatedAt: serverTimestamp()
+            }, { merge: true }).catch(err => console.error(err));
+        }
+
+        if ("geolocation" in navigator) {
+            navigator.geolocation.watchPosition(pos => {
+                userLat = pos.coords.latitude;
+                userLng = pos.coords.longitude;
+                userMarker.setLatLng([userLat, userLng]);
+                if (isDriverOnline && isDriverLicenseValid && isBiRegistered) {
+                    updateDriverLocationInFirestore();
+                }
+            }, () => {}, { enableHighAccuracy: true });
+
+            navigator.geolocation.getCurrentPosition(pos => {
+                userLat = pos.coords.latitude;
+                userLng = pos.coords.longitude;
+                map.setView([userLat, userLng], 16);
+                userMarker.setLatLng([userLat, userLng]);
+            });
+        }
+
+        const driversQuery = query(collection(db, "drivers"), where("online", "==", true));
+        onSnapshot(driversQuery, (snapshot) => {
+            motoMarkers.forEach(m => map.removeLayer(m));
+            motoMarkers = [];
+            const now = Date.now();
+            snapshot.forEach(docSnap => {
+                const d = docSnap.data();
+                if (d.biRegistered && d.paidUntil && d.paidUntil > now && typeof d.lat === "number" && typeof d.lng === "number") {
+                    const m = L.marker([d.lat, d.lng], { icon: motoIcon }).addTo(map);
+                    motoMarkers.push(m);
+                }
+            });
+        });
+
+        // 2. Variáveis de Estado
+        let currentRole = 'passenger';
+        let selectedPayment = 'Dinheiro';
+        let estimatedPrice = 0;
+        let isDriverOnline = false;
+        let isDriverBusy = false;
+        let isBiRegistered = false;
+        let isBiBlocked = false;
+        let isDriverLicenseValid = false;
+        let driverPaidUntil = 0;
+        let currentBiNumber = "";
+        let selectedBiImageData = null;
+        let alertCountdown;
+        let currentRideId = null;
+        let pendingAlertRide = null;
+        let unsubscribePassengerRide = null;
+        let unsubscribeDriverRides = null;
+        const ignoredRideIds = new Set();
+
+        window.switchRole = function(role) {
+            currentRole = role;
+            document.getElementById('btnRolePassenger').classList.toggle('active', role === 'passenger');
+            document.getElementById('btnRoleDriver').classList.toggle('active', role === 'driver');
+            document.getElementById('btnRoleAdm').classList.toggle('active', role === 'adm');
+
+            document.getElementById('passengerPanel').classList.toggle('hidden', role !== 'passenger');
+            document.getElementById('driverPanel').classList.toggle('hidden', role !== 'driver');
+            document.getElementById('admPanel').classList.toggle('hidden', role !== 'adm');
+        };
+
+        // 3. Validação de Imagem e B.I. do Mototaxista
+        window.previewBiImage = function(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('driverBiPreview');
+            selectedBiImageData = null;
+            preview.classList.add('hidden');
+
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                selectedBiImageData = e.target.result;
+                preview.src = selectedBiImageData;
+                preview.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        };
+
+        function showBiError(msg) {
+            const box = document.getElementById('biValidationError');
+            box.innerText = "❌ Cadastramento recusado: " + msg;
+            box.classList.remove('hidden');
+        }
+
+        function hideBiError() {
+            document.getElementById('biValidationError').classList.add('hidden');
+        }
+
+        // Analisa nitidez/contraste/resolução da imagem no canvas local
+        function analyzeBiImageQuality(dataUrl, fileSize) {
+            return new Promise((resolve) => {
+                if (!dataUrl || !fileSize) {
+                    resolve({ ok: false, reason: "Foto do B.I. não anexada." });
+                    return;
+                }
+                if (fileSize < 25000) {
+                    resolve({ ok: false, reason: "Imagem muito pequena ou comprimida demais. Tire uma foto nítida do B.I. original." });
+                    return;
+                }
+
+                const img = new Image();
+                img.onload = function() {
+                    if (img.width < 480 || img.height < 300) {
+                        resolve({ ok: false, reason: "Resolução baixa. Aproxime a câmera para o B.I. ficar bem nítido." });
+                        return;
+                    }
+
+                    const canvas = document.createElement("canvas");
+                    const ctx = canvas.getContext("2d");
+                    canvas.width = 160;
+                    canvas.height = 100;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+                    let brightnessSum = 0;
+                    let count = 0;
+
+                    for (let i = 0; i < pixels.length; i += 4) {
+                        const lum = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+                        brightnessSum += lum;
+                        count++;
+                    }
+
+                    const avgBrightness = brightnessSum / count;
+                    if (avgBrightness < 45) {
+                        resolve({ ok: false, reason: "Foto muito escura ou embaciada. Melhore a iluminação para leitura nítida do B.I." });
+                        return;
+                    }
+                    if (avgBrightness > 245) {
+                        resolve({ ok: false, reason: "Foto com excesso de claridade/reflexo que compromete a leitura do B.I." });
+                        return;
+                    }
+
+                    resolve({ ok: true, reason: "" });
+                };
+                img.onerror = function() {
+                    resolve({ ok: false, reason: "Arquivo de imagem inválido ou corrompido." });
+                };
+                img.src = dataUrl;
+            });
+        }
+
+        async function registerFailedBiAttempt(biNumber, name, phone, reason) {
+            const attemptRef = doc(db, "bi_attempts", biNumber);
+            const snap = await getDoc(attemptRef);
+            const prevCount = snap.exists() ? (snap.data().attempts || 0) : 0;
+            const newCount = prevCount + 1;
+            const blockedNow = newCount >= 3;
+
+            await setDoc(attemptRef, {
+                biNumber: biNumber,
+                name: name || "Não informado",
+                phone: phone || "Não informado",
+                deviceId: deviceId,
+                attempts: newCount,
+                blocked: blockedNow,
+                lastReason: reason,
+                updatedAt: serverTimestamp()
+            }, { merge: true });
+
+            if (blockedNow) {
+                isBiBlocked = true;
+                await setDoc(doc(db, "drivers", deviceId), {
+                    driverId: deviceId,
+                    name: name || "Não informado",
+                    phone: phone || "Não informado",
+                    biNumber: biNumber,
+                    biBlocked: true,
+                    biRegistered: false,
+                    online: false,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                await setDoc(doc(db, "bi_flagged_alerts", biNumber), {
+                    biNumber: biNumber,
+                    name: name || "Não informado",
+                    phone: phone || "Não informado",
+                    deviceId: deviceId,
+                    attempts: newCount,
+                    reason: reason,
+                    status: "blocked_3_attempts",
+                    createdAt: serverTimestamp()
+                }, { merge: true });
+
+                refreshDriverLockUI();
+                showBiError(`Limite de 3 tentativas atingido com o B.I. ${biNumber}. Cadastro BLOQUEADO e enviado ao ADM!`);
+            } else {
+                const remaining = 3 - newCount;
+                showBiError(`${reason} (Tentativa ${newCount}/3 — restam ${remaining} tentativa(s) antes do bloqueio automático).`);
+            }
+        }
+
+        window.submitBiRegistration = async function() {
+            hideBiError();
+            if (isBiBlocked) {
+                showBiError("Este cadastro/B.I. está bloqueado. Aguarde liberação do ADM.");
+                return;
+            }
+
+            const name = document.getElementById('driverNameInput').value.trim();
+            const phone = document.getElementById('driverPhoneInput').value.trim();
+            const biNumber = document.getElementById('driverBiNumberInput').value.trim().toUpperCase();
+            const fileInput = document.getElementById('driverBiPhotoInput');
+            const file = fileInput.files[0];
+            const originalConfirmed = document.getElementById('driverBiOriginalConfirm').checked;
+
+            // Verifica se o B.I. já foi bloqueado por 3 tentativas no Firestore
+            if (biNumber) {
+                const attemptSnap = await getDoc(doc(db, "bi_attempts", biNumber));
+                if (attemptSnap.exists() && attemptSnap.data().blocked) {
+                    isBiBlocked = true;
+                    refreshDriverLockUI();
+                    showBiError(`O B.I. ${biNumber} está bloqueado após 3 tentativas inválidas e foi enviado ao ADM.`);
+                    return;
+                }
+            }
+
+            // Regras estritas de validade do B.I.
+            const biRegex = /^[0-9]{10,13}[A-Z]{1,2}$/;
+            let failReason = "";
+
+            if (name.length < 5 || !name.includes(" ")) {
+                failReason = "Informe o nome completo igual ao B.I.";
+            } else if (phone.length < 8) {
+                failReason = "Informe um número de telefone válido.";
+            } else if (!biRegex.test(biNumber)) {
+                failReason = "Número de B.I. inválido ou incompleto (ex: 110100123456A).";
+            } else if (!originalConfirmed) {
+                failReason = "Você deve confirmar que o B.I. é original, válido, nítido e sem rasuras ou avarias.";
+            } else {
+                const qualityCheck = await analyzeBiImageQuality(selectedBiImageData, file ? file.size : 0);
+                if (!qualityCheck.ok) {
+                    failReason = qualityCheck.reason;
+                }
+            }
+
+            if (failReason) {
+                if (biNumber.length >= 4) {
+                    await registerFailedBiAttempt(biNumber, name, phone, failReason);
+                } else {
+                    showBiError(failReason);
+                }
+                return;
+            }
+
+            // Se passou na validação, registra o B.I. do mototaxista
+            try {
+                await setDoc(doc(db, "drivers", deviceId), {
+                    driverId: deviceId,
+                    name: name,
+                    phone: phone,
+                    biNumber: biNumber,
+                    biPhoto: selectedBiImageData,
+                    biRegistered: true,
+                    biBlocked: false,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                alert("B.I. validado e registado com sucesso! Agora efetue o pagamento da taxa diária de 15 MTS para liberar o modo online.");
+            } catch (err) {
+                console.error(err);
+                showBiError("Erro ao salvar cadastro no banco de dados. Tente novamente.");
+            }
+        };
+
+        // Escuta dados do Mototaxista no Firestore
+        onSnapshot(doc(db, "drivers", deviceId), (snap) => {
+            const now = Date.now();
+            if (snap.exists()) {
+                const data = snap.data();
+                if (data.name) document.getElementById('driverNameInput').value = data.name;
+                if (data.phone) document.getElementById('driverPhoneInput').value = data.phone;
+                if (data.biNumber) {
+                    currentBiNumber = data.biNumber;
+                    document.getElementById('driverBiNumberInput').value = data.biNumber;
+                    document.getElementById('registeredBiDisplay').innerText = data.biNumber;
+                }
+
+                isBiBlocked = Boolean(data.biBlocked);
+                isBiRegistered = Boolean(data.biRegistered) && !isBiBlocked;
+
+                driverPaidUntil = data.paidUntil || 0;
+                isDriverLicenseValid = isBiRegistered && (driverPaidUntil > now);
+
+                if (data.feeStatus === "pending") {
+                    document.getElementById('driverPendingNotice').classList.remove('hidden');
+                } else {
+                    document.getElementById('driverPendingNotice').classList.add('hidden');
+                }
+            } else {
+                isBiRegistered = false;
+                isDriverLicenseValid = false;
+                driverPaidUntil = 0;
+            }
+            refreshDriverLockUI();
+        });
+
+        function refreshDriverLockUI() {
+            const badge = document.getElementById('driverStatusBadge');
+            const fraudBox = document.getElementById('biFraudBlockedBox');
+            const biRegBox = document.getElementById('driverBiRegisterBox');
+            const dailyFeeBox = document.getElementById('driverBlockedBox');
+            const activeControls = document.getElementById('driverActiveControls');
+            const licenseInfo = document.getElementById('driverLicenseInfo');
+
+            if (isBiBlocked) {
+                isDriverOnline = false;
+                stopListeningForRides();
+                badge.innerText = "BLOQUEADO (B.I.)";
+                badge.className = "status-badge status-blocked";
+                licenseInfo.innerText = "Bloqueado após 3 tentativas inválidas de B.I.";
+                fraudBox.classList.remove('hidden');
+                biRegBox.classList.add('hidden');
+                dailyFeeBox.classList.add('hidden');
+                activeControls.classList.add('hidden');
+                return;
+            }
+
+            fraudBox.classList.add('hidden');
+
+            if (!isBiRegistered) {
+                isDriverOnline = false;
+                stopListeningForRides();
+                badge.innerText = "SEM B.I.";
+                badge.className = "status-badge status-blocked";
+                licenseInfo.innerText = "Cadastre um B.I. válido e nítido";
+                biRegBox.classList.remove('hidden');
+                dailyFeeBox.classList.add('hidden');
+                activeControls.classList.add('hidden');
+                return;
+            }
+
+            biRegBox.classList.add('hidden');
+
+            if (isDriverLicenseValid) {
+                const validDate = new Date(driverPaidUntil);
+                const timeStr = validDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                licenseInfo.innerText = `B.I. ${currentBiNumber} • Taxa 15 MTS ativa até ${timeStr}`;
+                dailyFeeBox.classList.add('hidden');
+                activeControls.classList.remove('hidden');
+
+                if (!isDriverOnline && !isDriverBusy) {
+                    badge.innerText = "OFFLINE";
+                    badge.className = "status-badge status-offline";
+                }
+            } else {
+                isDriverOnline = false;
+                stopListeningForRides();
+                licenseInfo.innerText = `B.I. ${currentBiNumber} • Taxa diária 15 MTS pendente`;
+                badge.innerText = "BLOQUEADO";
+                badge.className = "status-badge status-blocked";
+                dailyFeeBox.classList.remove('hidden');
+                activeControls.classList.add('hidden');
+            }
+        }
+
+        window.submitDriverFeePayment = async function() {
+            if (!isBiRegistered || isBiBlocked) {
+                alert("É obrigatório ter o B.I. cadastrado e válido antes de liberar a taxa diária.");
+                return;
+            }
+            const name = document.getElementById('driverNameInput').value.trim();
+            const phone = document.getElementById('driverPhoneInput').value.trim();
+            const method = document.getElementById('driverPayMethod').value;
+            const txCode = document.getElementById('driverTxCode').value.trim();
+
+            if (!txCode) {
+                alert("Por favor, insira o código da transação ou comprovativo dos 15 MTS.");
+                return;
+            }
+
+            try {
+                await setDoc(doc(db, "drivers", deviceId), {
+                    feeStatus: "pending",
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                await addDoc(collection(db, "fee_payments"), {
+                    userType: "driver",
+                    driverId: deviceId,
+                    biNumber: currentBiNumber,
+                    name: name,
+                    phone: phone,
+                    amount: "15 MTS",
+                    method: method,
+                    txCode: txCode,
+                    status: "pending",
+                    createdAt: serverTimestamp()
+                });
+
+                document.getElementById('driverTxCode').value = "";
+                alert("Comprovativo de 15 MTS enviado ao ADM! Assim que o ADM confirmar, seu acesso será liberado.");
+            } catch (err) {
+                console.error(err);
+                alert("Erro ao enviar comprovativo.");
+            }
+        };
+
+        // 4. Fluxo do Passageiro (Taxa opcional de 5 MTS sem impacto negativo)
+        window.togglePassengerTipBox = function() {
+            const checked = document.getElementById('passengerOptionalFeeCheck').checked;
+            document.getElementById('passengerTipPaymentInfo').classList.toggle('hidden', !checked);
+        };
+
+        window.calculateEstimate = function() {
+            const dest = document.getElementById('destInput').value.trim();
+            const detailsBox = document.getElementById('rideDetails');
+            if (dest.length > 2) {
+                estimatedPrice = 80 + (dest.length * 10);
+                document.getElementById('priceDisplay').innerText = estimatedPrice + ' MZN';
+                detailsBox.style.display = 'block';
+            } else {
+                detailsBox.style.display = 'none';
+            }
+        };
+
+        window.selectPayment = function(el, method) {
+            document.querySelectorAll('.pay-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedPayment = method;
+        };
+
+        function listenToPassengerRide(rideId) {
+            if (unsubscribePassengerRide) unsubscribePassengerRide();
+            const rideRef = doc(db, "rides", rideId);
+
+            unsubscribePassengerRide = onSnapshot(rideRef, (snap) => {
+                if (!snap.exists()) return;
+                const data = snap.data();
+
+                if (data.status === "searching") {
+                    document.getElementById('passengerStatusTitle').innerText = "Procurando mototaxista...";
+                    document.getElementById('passengerStatusDesc').innerText = `Destino: ${data.dest} • ${data.price} (${data.payment})`;
+                } else if (data.status === "accepted") {
+                    document.getElementById('passengerStatusTitle').innerText = "Mototaxista a caminho! 🏍️";
+                    document.getElementById('passengerStatusDesc').innerText = `O piloto aceitou sua corrida para ${data.dest}.`;
+                } else if (data.status === "finished") {
+                    alert("Corrida finalizada! Obrigado por usar o Moto Táxi 🏍️ - Moto Táxi 🏍️ MBM™✓.");
+                    resetPassengerUI();
+                } else if (data.status === "cancelled") {
+                    resetPassengerUI();
+                }
+            });
+        }
+
+        function resetPassengerUI() {
+            if (unsubscribePassengerRide) {
+                unsubscribePassengerRide();
+                unsubscribePassengerRide = null;
+            }
+            currentRideId = null;
+            document.getElementById('passengerRequestForm').classList.remove('hidden');
+            document.getElementById('passengerStatusBox').classList.add('hidden');
+            document.getElementById('destInput').value = "";
+            document.getElementById('rideDetails').style.display = 'none';
+        }
+
+        window.requestRide = async function() {
+            const dest = document.getElementById('destInput').value.trim();
+            if (!dest) {
+                alert("Por favor, digite o seu destino.");
+                return;
+            }
+            if (estimatedPrice <= 0) {
+                estimatedPrice = 80 + (dest.length * 10);
+            }
+
+            const wantsOptionalTip = document.getElementById('passengerOptionalFeeCheck').checked;
+            const tipReceipt = document.getElementById('passengerTipReceipt').value.trim();
+
+            try {
+                if (wantsOptionalTip && tipReceipt) {
+                    await addDoc(collection(db, "fee_payments"), {
+                        userType: "passenger_optional",
+                        passengerId: deviceId,
+                        name: "Passageiro (Apoio Voluntário)",
+                        phone: "-",
+                        amount: "5 MTS",
+                        method: "Transferência MBM",
+                        txCode: tipReceipt,
+                        status: "pending",
+                        createdAt: serverTimestamp()
+                    });
+                }
+
+                const docRef = await addDoc(collection(db, "rides"), {
+                    passengerId: deviceId,
+                    driverId: null,
+                    origin: document.getElementById('originInput').value,
+                    originLat: userLat,
+                    originLng: userLng,
+                    dest: dest,
+                    price: estimatedPrice + ' MZN',
+                    payment: selectedPayment,
+                    optionalTip5Mts: wantsOptionalTip,
+                    status: "searching",
+                    createdAt: serverTimestamp()
+                });
+
+                currentRideId = docRef.id;
+                document.getElementById('passengerRequestForm').classList.add('hidden');
+                document.getElementById('passengerStatusBox').classList.remove('hidden');
+                document.getElementById('passengerStatusTitle').innerText = "Procurando mototaxista...";
+                document.getElementById('passengerStatusDesc').innerText = `Destino: ${dest} • ${estimatedPrice} MZN (${selectedPayment})`;
+
+                listenToPassengerRide(currentRideId);
+            } catch (err) {
+                console.error(err);
+                alert("Erro ao enviar pedido.");
+            }
+        };
+
+        window.cancelRide = async function() {
+            if (currentRideId) {
+                try {
+                    await updateDoc(doc(db, "rides", currentRideId), { status: "cancelled" });
+                } catch (err) {}
+            }
+            resetPassengerUI();
+        };
+
+        // 5. Fluxo de Corridas do Mototaxista
+        function startListeningForRides() {
+            if (unsubscribeDriverRides) unsubscribeDriverRides();
+            const q = query(collection(db, "rides"), where("status", "==", "searching"));
+
+            unsubscribeDriverRides = onSnapshot(q, (snapshot) => {
+                if (!isDriverOnline || isDriverBusy || !isDriverLicenseValid || !isBiRegistered || isBiBlocked) return;
+                if (document.getElementById('rideAlertModal').style.display === 'flex') return;
+
+                snapshot.docChanges().forEach((change) => {
+                    if (change.type === "added" || change.type === "modified") {
+                        const rideData = { id: change.doc.id, ...change.doc.data() };
+                        if (!ignoredRideIds.has(rideData.id)) {
+                            triggerDriverAlert(rideData);
+                        }
+                    }
+                });
+            });
+        }
+
+        function stopListeningForRides() {
+            if (unsubscribeDriverRides) {
+                unsubscribeDriverRides();
+                unsubscribeDriverRides = null;
+            }
+        }
+
+        window.toggleDriverOnline = async function() {
+            if (isBiBlocked || !isBiRegistered) {
+                alert("Cadastre um B.I. válido e nítido primeiro.");
+                return;
+            }
+            if (!isDriverLicenseValid) {
+                alert("Acesso bloqueado! Pague a taxa diária de 15 MTS para ficar online.");
+                return;
+            }
+            if (isDriverBusy) return;
+            isDriverOnline = !isDriverOnline;
+
+            const badge = document.getElementById('driverStatusBadge');
+            const btn = document.getElementById('btnToggleOnline');
+            const msg = document.getElementById('driverMessage');
+
+            if (isDriverOnline) {
+                badge.innerText = "ONLINE (LIVRE)";
+                badge.className = "status-badge status-online";
+                btn.innerText = "Ficar Offline";
+                btn.style.background = "#555";
+                msg.innerText = "Você está visível no mapa. Aguardando chamados...";
+
+                updateDriverLocationInFirestore();
+                startListeningForRides();
+            } else {
+                badge.innerText = "OFFLINE";
+                badge.className = "status-badge status-offline";
+                btn.innerText = "Ficar Online";
+                btn.style.background = "#FF6B00";
+                msg.innerText = "Fique online para aparecer no mapa e receber chamados.";
+
+                stopListeningForRides();
+                await setDoc(doc(db, "drivers", deviceId), {
+                    online: false,
+                    busy: false,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            }
+        };
+
+        function playBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            } catch (e) {}
+        }
+
+        function triggerDriverAlert(ride) {
+            if (!ride || !isDriverOnline || isDriverBusy || !isDriverLicenseValid) return;
+            pendingAlertRide = ride;
+
+            document.getElementById('alertOrigin').innerText = ride.origin || "Localização do passageiro";
+            document.getElementById('alertDest').innerText = ride.dest;
+            document.getElementById('alertPrice').innerText = ride.price;
+            document.getElementById('alertPayment').innerText = ride.payment;
+
+            document.getElementById('rideAlertModal').style.display = 'flex';
+            playBeep();
+
+            let timeLeft = 15;
+            document.getElementById('alertTimer').innerText = timeLeft;
+
+            clearInterval(alertCountdown);
+            alertCountdown = setInterval(() => {
+                timeLeft--;
+                document.getElementById('alertTimer').innerText = timeLeft;
+                if (timeLeft % 3 === 0) playBeep();
+                if (timeLeft <= 0) window.rejectRide();
+            }, 1000);
+        }
+
+        window.acceptRide = async function() {
+            if (!pendingAlertRide || !isDriverLicenseValid) return;
+            clearInterval(alertCountdown);
+            document.getElementById('rideAlertModal').style.display = 'none';
+
+            const rideToAccept = pendingAlertRide;
+            pendingAlertRide = null;
+            currentRideId = rideToAccept.id;
+            isDriverBusy = true;
+
+            try {
+                await updateDoc(doc(db, "rides", currentRideId), {
+                    status: "accepted",
+                    driverId: deviceId,
+                    acceptedAt: serverTimestamp()
+                });
+
+                await setDoc(doc(db, "drivers", deviceId), {
+                    busy: true,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                const badge = document.getElementById('driverStatusBadge');
+                badge.innerText = "OCUPADO (EM ROTA)";
+                badge.className = "status-badge status-busy";
+
+                document.getElementById('driverMessage').innerHTML = `
+                    <strong>Em corrida para:</strong> ${rideToAccept.dest}<br>
+                    <strong>Cobrar:</strong> ${rideToAccept.price} via ${rideToAccept.payment}
+                `;
+
+                document.getElementById('btnToggleOnline').classList.add('hidden');
+                document.getElementById('btnFinishRide').classList.remove('hidden');
+            } catch (err) {
+                isDriverBusy = false;
+                alert("Não foi possível aceitar a corrida.");
+            }
+        };
+
+        window.rejectRide = function() {
+            clearInterval(alertCountdown);
+            if (pendingAlertRide) {
+                ignoredRideIds.add(pendingAlertRide.id);
+                pendingAlertRide = null;
+            }
+            document.getElementById('rideAlertModal').style.display = 'none';
+        };
+
+        window.finishRide = async function() {
+            if (!currentRideId) return;
+            try {
+                await updateDoc(doc(db, "rides", currentRideId), {
+                    status: "finished",
+                    finishedAt: serverTimestamp()
+                });
+                await setDoc(doc(db, "drivers", deviceId), {
+                    busy: false,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+            } catch (err) {}
+
+            isDriverBusy = false;
+            currentRideId = null;
+
+            const badge = document.getElementById('driverStatusBadge');
+            badge.innerText = "ONLINE (LIVRE)";
+            badge.className = "status-badge status-online";
+
+            document.getElementById('driverMessage').innerText = "Corrida finalizada! Aguardando novos chamados...";
+            document.getElementById('btnToggleOnline').classList.remove('hidden');
+            document.getElementById('btnFinishRide').classList.add('hidden');
+        };
+
+        // 6. Painel Exclusivo do ADM
+        let unsubscribeAdmPayments = null;
+        let unsubscribeAdmDrivers = null;
+        let unsubscribeAdmFlaggedBi = null;
+
+        window.unlockAdm = function() {
+            const pin = document.getElementById('admPinInput').value.trim();
+            if (pin !== ADMIN_PIN) {
+                alert("Senha de ADM incorreta!");
+                return;
+            }
+            document.getElementById('admLoginBox').classList.add('hidden');
+            document.getElementById('admDashboard').classList.remove('hidden');
+            loadAdmData();
+        };
+
+        window.lockAdm = function() {
+            document.getElementById('admPinInput').value = "";
+            document.getElementById('admLoginBox').classList.remove('hidden');
+            document.getElementById('admDashboard').classList.add('hidden');
+            if (unsubscribeAdmPayments) unsubscribeAdmPayments();
+            if (unsubscribeAdmDrivers) unsubscribeAdmDrivers();
+            if (unsubscribeAdmFlaggedBi) unsubscribeAdmFlaggedBi();
+        };
+
+        function loadAdmData() {
+            // 6.1 Alertas de B.I. bloqueados após 3 tentativas
+            unsubscribeAdmFlaggedBi = onSnapshot(collection(db, "bi_flagged_alerts"), (snap) => {
+                const container = document.getElementById('admFlaggedBiList');
+                if (snap.empty) {
+                    container.innerHTML = `<div class="adm-card"><p style="color:#666;">Nenhum B.I. bloqueado por 3 tentativas até o momento.</p></div>`;
+                    return;
+                }
+                container.innerHTML = "";
+                snap.forEach(docSnap => {
+                    const a = docSnap.data();
+                    container.innerHTML += `
+                        <div class="adm-card adm-alert-card">
+                            <strong>B.I. Bloqueado: ${a.biNumber}</strong> (${a.attempts || 3} tentativas)<br>
+                            <strong>Nome:</strong> ${a.name || '---'} • <strong>Tel:</strong> ${a.phone || '---'}<br>
+                            <strong>Motivo:</strong> ${a.reason || 'Tentativas inválidas'}<br>
+                            <span style="font-size:11px; color:#777;">Aparelho ID: ${a.deviceId}</span>
+                            <div class="adm-actions">
+                                <button style="background:#28a745;" onclick="admResetBiAttempts('${a.biNumber}', '${a.deviceId || ''}')">Liberar B.I. (Zerar Tentativas)</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            // 6.2 Pagamentos pendentes
+            const payQuery = query(collection(db, "fee_payments"), where("status", "==", "pending"));
+            unsubscribeAdmPayments = onSnapshot(payQuery, (snap) => {
+                const container = document.getElementById('admPaymentsList');
+                if (snap.empty) {
+                    container.innerHTML = `<div class="adm-card"><p style="color:#666;">Nenhum comprovativo pendente no momento.</p></div>`;
+                    return;
+                }
+                container.innerHTML = "";
+                snap.forEach(docSnap => {
+                    const p = docSnap.data();
+                    const isDriverFee = p.userType === "driver";
+                    container.innerHTML += `
+                        <div class="adm-card">
+                            <strong>${isDriverFee ? '🏍️ Taxa Diária Mototaxista (15 MTS)' : '🙋 Apoio Voluntário Passageiro (5 MTS)'}</strong><br>
+                            <strong>Nome:</strong> ${p.name || '---'} • <strong>B.I.:</strong> ${p.biNumber || '---'}<br>
+                            <strong>Telefone:</strong> ${p.phone || '---'}<br>
+                            <strong>Método:</strong> ${p.method}<br>
+                            <strong>Código/Comprovativo:</strong> <span style="color:#d35400; font-weight:bold;">${p.txCode}</span>
+                            <div class="adm-actions">
+                                <button style="background:#28a745;" onclick="approvePayment('${docSnap.id}', '${p.driverId || ''}', ${isDriverFee})">
+                                    ${isDriverFee ? 'Aprovar e Liberar 24h' : 'Confirmar Recebimento'}
+                                </button>
+                                <button style="background:#e74c3c;" onclick="rejectPayment('${docSnap.id}', '${p.driverId || ''}', ${isDriverFee})">
+                                    Recusar
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            // 6.3 Mototaxistas cadastrados
+            unsubscribeAdmDrivers = onSnapshot(collection(db, "drivers"), (snap) => {
+                const container = document.getElementById('admDriversList');
+                if (snap.empty) {
+                    container.innerHTML = `<div class="adm-card"><p style="color:#666;">Nenhum mototaxista cadastrado ainda.</p></div>`;
+                    return;
+                }
+                const now = Date.now();
+                container.innerHTML = "";
+                snap.forEach(docSnap => {
+                    const d = docSnap.data();
+                    const isPaid = d.biRegistered && !d.biBlocked && d.paidUntil && d.paidUntil > now;
+                    container.innerHTML += `
+                        <div class="adm-card">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <strong>${d.name || 'Piloto sem nome'}</strong>
+                                <span class="status-badge ${d.biBlocked ? 'status-blocked' : (isPaid ? 'status-online' : 'status-blocked')}">
+                                    ${d.biBlocked ? 'B.I. BLOQUEADO' : (isPaid ? 'PAGO (ATIVO)' : 'BLOQUEADO')}
+                                </span>
+                            </div>
+                            <span>B.I.: <strong>${d.biNumber || 'Não cadastrado'}</strong> • Tel: ${d.phone || '---'}</span><br>
+                            ${d.biPhoto ? `<img src="${d.biPhoto}" class="bi-preview" style="max-height:120px;" alt="Foto B.I.">` : ''}
+                            <div class="adm-actions">
+                                <button style="background:#28a745;" onclick="admSetDriverAccess('${docSnap.id}', true)">Liberar 24h (15 MTS)</button>
+                                <button style="background:#e74c3c;" onclick="admSetDriverAccess('${docSnap.id}', false)">Bloquear Agora</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+        }
+
+        window.admResetBiAttempts = async function(biNumber, targetDeviceId) {
+            try {
+                await setDoc(doc(db, "bi_attempts", biNumber), {
+                    attempts: 0,
+                    blocked: false,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                await setDoc(doc(db, "bi_flagged_alerts", biNumber), {
+                    status: "resolved_by_adm",
+                    resolvedAt: serverTimestamp()
+                }, { merge: true });
+
+                if (targetDeviceId) {
+                    await setDoc(doc(db, "drivers", targetDeviceId), {
+                        biBlocked: false,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                }
+                alert(`B.I. ${biNumber} desbloqueado para nova tentativa de cadastro!`);
+            } catch (err) {
+                alert("Erro ao desbloquear B.I.");
+            }
+        };
+
+        window.approvePayment = async function(paymentId, driverId, isDriverFee) {
+            try {
+                await updateDoc(doc(db, "fee_payments", paymentId), {
+                    status: "approved",
+                    approvedAt: serverTimestamp()
+                });
+                if (isDriverFee && driverId) {
+                    const next24h = Date.now() + (24 * 60 * 60 * 1000);
+                    await setDoc(doc(db, "drivers", driverId), {
+                        paidUntil: next24h,
+                        feeStatus: "approved",
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                }
+                alert("Pagamento aprovado com sucesso!");
+            } catch (err) {
+                alert("Erro ao aprovar pagamento.");
+            }
+        };
+
+        window.rejectPayment = async function(paymentId, driverId, isDriverFee) {
+            try {
+                await updateDoc(doc(db, "fee_payments", paymentId), {
+                    status: "rejected",
+                    rejectedAt: serverTimestamp()
+                });
+                if (isDriverFee && driverId) {
+                    await setDoc(doc(db, "drivers", driverId), {
+                        feeStatus: "rejected",
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                }
+                alert("Comprovativo recusado.");
+            } catch (err) {
+                alert("Erro ao recusar.");
+            }
+        };
+
+        window.admSetDriverAccess = async function(driverId, allow) {
+            try {
+                if (allow) {
+                    const next24h = Date.now() + (24 * 60 * 60 * 1000);
+                    await setDoc(doc(db, "drivers", driverId), {
+                        biBlocked: false,
+                        paidUntil: next24h,
+                        feeStatus: "approved",
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                    alert("Mototaxista liberado por 24 horas!");
+                } else {
+                    await setDoc(doc(db, "drivers", driverId), {
+                        paidUntil: 0,
+                        online: false,
+                        feeStatus: "blocked",
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                    alert("Mototaxista bloqueado!");
+                }
+            } catch (err) {
+                alert("Erro ao alterar status do mototaxista.");
+            }
+        };
+    </script>
+</body>
+</html>
